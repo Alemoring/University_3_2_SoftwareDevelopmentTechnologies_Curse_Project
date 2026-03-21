@@ -1,0 +1,43 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Patient {
+  +id: INTEGER <<PK>>
+  +first_name: TEXT
+  +last_name: TEXT
+  +middle_name: TEXT
+  +phone: TEXT <<UNIQUE>>
+  +password: TEXT
+}
+
+class Doctor {
+  +id: INTEGER <<PK>>
+  +first_name: TEXT
+  +last_name: TEXT
+  +middle_name: TEXT
+  +specialization: TEXT
+}
+
+class Schedule {
+  +id: INTEGER <<PK>>
+  +doctor_id: INTEGER <<FK>>
+  +date: TEXT
+  +start_time: TEXT
+  +end_time: TEXT
+}
+
+class Appointment {
+  +id: INTEGER <<PK>>
+  +patient_id: INTEGER <<FK>>
+  +doctor_id: INTEGER <<FK>>
+  +slot_id: INTEGER <<FK>>
+  +status: TEXT
+}
+
+' Связи
+Patient "1" -- "0..*" Appointment : записывается
+Doctor "1" -- "0..*" Appointment : принимает
+Doctor "1" -- "0..*" Schedule : имеет слоты
+Schedule "1" -- "0..1" Appointment : занят/свободен
+
+@enduml

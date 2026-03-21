@@ -1,0 +1,150 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' ================= BACKEND =================
+package "Backend (FastAPI)" {
+
+class Patient {
+  +id: int
+  +first_name: str
+  +last_name: str
+  +middle_name: str
+  +phone: str
+  +password: str
+}
+
+class Doctor {
+  +id: int
+  +first_name: str
+  +last_name: str
+  +middle_name: str
+  +specialization: str
+}
+
+class Schedule {
+  +id: int
+  +doctor_id: int
+  +date: str
+  +start_time: str
+  +end_time: str
+}
+
+class Appointment {
+  +id: int
+  +patient_id: int
+  +doctor_id: int
+  +slot_id: int
+  +status: str
+}
+
+class API {
+  +create_patient()
+  +get_patients()
+  +get_slots()
+  +create_appointment()
+  +confirm_appointment()
+  +cancel_appointment()
+  +complete_appointment()
+  +get_unconfirmed()
+  +get_appointments()
+  +delete_appointment()
+  +create_schedule()
+  +delete_slot()
+  +get_schedule()
+  +create_doctor()
+  +get_doctors()
+  +get_specialties()
+}
+
+' Связи БД
+Patient "1" -- "0..*" Appointment
+Doctor "1" -- "0..*" Appointment
+Doctor "1" -- "0..*" Schedule
+Schedule "1" -- "0..1" Appointment
+
+API --> Patient
+API --> Doctor
+API --> Appointment
+API --> Schedule
+}
+
+' ================= FRONTEND =================
+package "Frontend (React)" {
+
+class App {
+  +Router
+  +Routes
+}
+
+class Dashboard {
+  -appointments
+  -patients
+  -doctors
+  -schedule
+  +load()
+  +confirmAppointment()
+  +cancelAppointment()
+}
+
+class PatientsPage {
+  -patients
+  -appointments
+  -specialties
+  -doctors
+  -slots
+  -selectedPatient
+  +load()
+  +createPatient()
+  +createAppointment()
+  +confirmAppointment()
+  +cancelAppointment()
+  +completeAppointment()
+}
+
+class DoctorsPage {
+  -doctors
+  -schedule
+  -appointments
+  -selectedDoctor
+  +load()
+  +createDoctor()
+  +createSlot()
+  +deleteSlot()
+}
+
+class AppointmentsPage {
+  -appointments
+  -patients
+  -doctors
+  -schedule
+  +load()
+  +deleteAppointments()
+}
+
+class Axios {
+  +get()
+  +post()
+  +put()
+  +delete()
+}
+
+' Связи frontend
+App --> Dashboard
+App --> PatientsPage
+App --> DoctorsPage
+App --> AppointmentsPage
+
+Dashboard --> Axios
+PatientsPage --> Axios
+DoctorsPage --> Axios
+AppointmentsPage --> Axios
+}
+
+' ================= FRONTEND <-> BACKEND =================
+
+Dashboard --> API
+PatientsPage --> API
+DoctorsPage --> API
+AppointmentsPage --> API
+
+@enduml

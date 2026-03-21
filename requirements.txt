@@ -2,3 +2,6 @@ fastapi
 pydantic
 uvicorn
 pytest
+locust
+httpx
+aiohttp
