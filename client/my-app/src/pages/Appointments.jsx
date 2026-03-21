@@ -25,7 +25,7 @@ export default function Appointments() {
   };
 
   useEffect(() => {
-    const filtered = appointments.filter(app => app.slot_id === null);
+    const filtered = appointments.filter(app => app.status === "delete");
     setNullAppointments(filtered);
   }, [appointments])
 
@@ -51,7 +51,9 @@ export default function Appointments() {
         <div key={a.id} style={{ border: "1px solid #ccc", margin: 10, padding: 10 }}>
           <p>Пациент: {(patients.find(patient => patient.id === a.patient_id)).name} ({(patients.find(patient => patient.id === a.patient_id)).phone})</p>
           <p>Врач: {(doctors.find(doctor => doctor.id === a.doctor_id)).name} ({(doctors.find(doctor => doctor.id === a.doctor_id)).specialization})</p>
-
+          <p>Дата: {(schedule.find(s => s.id === a.slot_id)).date}</p>
+          <p>Время: {(schedule.find(s => s.id === a.slot_id)).start_time}–{(schedule.find(s => s.id === a.slot_id)).end_time}</p>
+          <p>Причина: врач не сможет осуществить приём</p>
           <button onClick={() => deleteAppointments(a.id)} className="btn btn-success m-2">Пациент уведомлён</button>
         </div>
       ))}

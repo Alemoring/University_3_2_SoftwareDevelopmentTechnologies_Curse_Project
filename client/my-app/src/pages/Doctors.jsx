@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import Appointments from "./Appointments";
 
 const API = "http://localhost:8000";
 
@@ -10,10 +11,13 @@ export default function Doctors() {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [specialization, setSpecialization] = useState("");
+  const [patients, setPatients] = useState([])
+  const [appointments, setAppointments] = useState([])
   const [schedule, setSchedule] = useState([]);
   const [doctorSchedule, setDoctorSchedule] = useState([]);
   const [isModalChangeScheduleOpen, setIsModalChangeScheduleOpen] = useState(false);
   const [selectedDoctor, setSelectedDoctor] = useState(0);
+  const [count, setCount] = useState(0);
 
   const createDoctor = () => {
     axios.post(`${API}/doctors`, {
@@ -32,6 +36,11 @@ export default function Doctors() {
     setSelectedDoctor(doctor);
     const filteredSchedule = schedule
       .filter(slot => slot.doctor_id === doctor.id)
+      .filter(slot => {
+        const appointment = appointments.find(app => app.slot_id === slot.id);
+        // Проверяем, что запись существует и статус не "delete"
+        return appointment && appointment.status !== "delete";
+      })
       .sort((a, b) => {
         const [dayA, monthA, yearA] = a.date.split('.');
         const [dayB, monthB, yearB] = b.date.split('.');
@@ -47,15 +56,26 @@ export default function Doctors() {
     const p = await axios.get(`${API}/patients`);
     const d = await axios.get(`${API}/doctors`);
     const sc = await axios.get(`${API}/schedule`);
+    const a = await axios.get(`${API}/appointments`);
     setPatients(p.data)
     setDoctors(d.data)
     setSchedule(sc.data)
+    setAppointments(a.data)
   };
+
+  useEffect(() => {
+    load();
+  }, []);
 
   useEffect(() => {
     if (selectedDoctor && schedule.length > 0) {
       const filtered = schedule
         .filter(slot => slot.doctor_id === selectedDoctor.id)
+        .filter(slot => {
+          const appointment = appointments.find(app => app.slot_id === slot.id);
+          // Проверяем, что запись существует и статус не "delete"
+          return appointment && appointment.status !== "delete";
+        })
         .sort((a, b) => {
           // Преобразуем даты в формате DD.MM.YYYY в объект Date
           const [dayA, monthA, yearA] = a.date.split('.');
@@ -67,11 +87,9 @@ export default function Doctors() {
         });
       setDoctorSchedule(filtered);
     }
-  }, [schedule, selectedDoctor]);
+  }, [schedule, selectedDoctor, appointments]);
 
-  useEffect(() => {
-    load();
-  }, []);
+
 
   const createSlot = async () => {
     const res = await axios.post(`${API}/schedule`, {
@@ -91,7 +109,7 @@ export default function Doctors() {
 
   const deleteSlot = async (id) => {
     try {
-      await axios.delete(`${API}/schedule/${id}`);
+      await axios.put(`${API}/schedule/${id}`);
       await load(); // Обновляем расписание после удаления
       alert("Слот успешно удалён");
     } catch (err) {
@@ -140,10 +158,10 @@ export default function Doctors() {
 
             {/* Важная информация */}
             <div className="btn btn-dark m-2">
-              <span class="badge badge-pill badge-info">Формат даты: 31.12.2026</span>
+              <span className="badge badge-pill badge-info">Формат даты: 31.12.2026</span>
             </div>
             <div className="btn btn-dark m-2">
-              <span class="badge badge-pill badge-info">Формат времени: 23:59</span>
+              <span className="badge badge-pill badge-info">Формат времени: 23:59</span>
             </div>
 
             {/* Добавление нового слота */}

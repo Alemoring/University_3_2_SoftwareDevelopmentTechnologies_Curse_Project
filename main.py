@@ -357,8 +357,10 @@ def delete_slot(appointment_id: int):
     cur = conn.cursor()
 
     try:
+        cur.execute("SELECT slot_id FROM appointments WHERE id = ?", (appointment_id,))
+        slot_id = cur.fetchone()
         cur.execute("DELETE FROM appointments WHERE id = ?", (appointment_id,))
-
+        cur.execute("DELETE FROM schedule WHERE id = ?", (slot_id[0],))
         conn.commit()
         return {"message": "Запись удалена"}
     
@@ -371,7 +373,7 @@ def delete_slot(appointment_id: int):
 
 # --------- Удаление слота из расписания ---------
 
-@app.delete("/schedule/{slot_id}")
+@app.put("/schedule/{slot_id}")
 def delete_slot(slot_id: int):
     conn = get_db()
     cur = conn.cursor()
@@ -384,10 +386,10 @@ def delete_slot(slot_id: int):
             raise HTTPException(status_code=404, detail="Слот не найден")
 
         # Обнуляем slot_id в appointments, связанных с этим слотом
-        cur.execute("UPDATE appointments SET slot_id = NULL WHERE slot_id = ?", (slot_id,))
+        cur.execute("UPDATE appointments SET status = 'delete' WHERE slot_id = ?", (slot_id,))
 
         # Удаляем сам слот
-        cur.execute("DELETE FROM schedule WHERE id = ?", (slot_id,))
+        # cur.execute("DELETE FROM schedule WHERE id = ?", (slot_id,))
 
         conn.commit()
         return {"message": "Слот удален, связи с записями обнулены"}
